@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - Multi-City Optimizer</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f7f0; min-height: 100vh; }
+        nav {
+            background: #1b5e20; padding: 16px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .nav-logo { color: white; font-size: 24px; font-weight: 700; }
+        .nav-logo span { color: #a5d6a7; }
+        .nav-links { display: flex; gap: 24px; align-items: center; }
+        .nav-links a { color: #c8e6c9; text-decoration: none; font-size: 15px; }
+        .nav-links a:hover { color: white; }
+
+        .header {
+            background: linear-gradient(135deg, #0d3b1e, #1b5e20, #2e7d32);
+            color: white; padding: 40px; text-align: center;
+        }
+        .header h1 { font-size: 32px; margin-bottom: 8px; }
+        .header p { color: #c8e6c9; font-size: 16px; }
+        .badge {
+            display: inline-block; background: #a5d6a7; color: #1b5e20;
+            padding: 4px 14px; border-radius: 20px; font-size: 13px;
+            font-weight: 700; margin-top: 10px;
+        }
+
+        .content { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+
+        .search-card {
+            background: white; border-radius: 20px; padding: 36px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 30px;
+        }
+        .search-card h2 { color: #1b5e20; font-size: 20px; margin-bottom: 8px; }
+        .search-card p { color: #777; font-size: 14px; margin-bottom: 20px; }
+
+        input[type="text"] {
+            width: 100%; padding: 14px 16px;
+            border: 2px solid #e0e0e0; border-radius: 12px;
+            font-size: 15px; outline: none; transition: border 0.3s;
+            background: #fafafa; margin-bottom: 16px;
+        }
+        input[type="text"]:focus { border-color: #2e7d32; background: white; }
+
+        .btn {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white; border: none; border-radius: 12px;
+            font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(27,94,32,0.3); }
+
+        .error-msg {
+            background: #ffebee; color: #c62828; padding: 12px 16px;
+            border-radius: 10px; margin-bottom: 20px; font-size: 14px; text-align: center;
+        }
+
+        .summary-row {
+            display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 30px;
+        }
+        .sum-card {
+            flex: 1; min-width: 140px; background: white;
+            border-radius: 14px; padding: 20px; text-align: center;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        .sum-card.green { background: linear-gradient(135deg, #1b5e20, #2e7d32); }
+        .sum-card.green .val { color: #a5d6a7; }
+        .sum-card.green .lbl { color: #c8e6c9; }
+        .sum-card .val { font-size: 24px; font-weight: 800; color: #1b5e20; }
+        .sum-card .lbl { font-size: 12px; color: #777; margin-top: 4px; }
+
+        .route-path {
+            display: flex; align-items: center; gap: 8px;
+            flex-wrap: wrap; margin-bottom: 24px;
+            background: white; border-radius: 14px; padding: 20px;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.06);
+        }
+        .city-pill {
+            background: #e8f5e9; color: #1b5e20;
+            padding: 8px 16px; border-radius: 20px;
+            font-weight: 700; font-size: 14px;
+        }
+        .arrow { color: #2e7d32; font-size: 20px; font-weight: 700; }
+
+        .leg-card {
+            background: white; border-radius: 16px; padding: 24px;
+            margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        .leg-header {
+            font-size: 16px; font-weight: 700; color: #1b5e20;
+            margin-bottom: 16px; padding-bottom: 10px;
+            border-bottom: 2px solid #e8f5e9;
+        }
+        .leg-options { display: flex; gap: 16px; flex-wrap: wrap; }
+        .leg-option {
+            flex: 1; min-width: 180px; border-radius: 12px;
+            padding: 16px; border: 2px solid #e0e0e0;
+        }
+        .leg-option.green-opt { border-color: #2e7d32; background: #f1f8e9; }
+        .leg-option.cheap-opt { border-color: #1565c0; background: #e3f2fd; }
+        .opt-label { font-size: 11px; font-weight: 700; text-transform: uppercase; margin-bottom: 8px; letter-spacing: 0.5px; }
+        .green-opt .opt-label { color: #2e7d32; }
+        .cheap-opt .opt-label { color: #1565c0; }
+        .opt-transport { font-size: 18px; font-weight: 700; color: #333; margin-bottom: 8px; }
+        .opt-stats { display: flex; gap: 12px; }
+        .opt-stat .v { font-size: 16px; font-weight: 700; }
+        .opt-stat .l { font-size: 11px; color: #999; }
+        .green-opt .opt-stat .v { color: #2e7d32; }
+        .cheap-opt .opt-stat .v { color: #1565c0; }
+
+        .section-title { font-size: 20px; font-weight: 700; color: #1b5e20; margin-bottom: 16px; }
+
+        footer {
+            background: #1b5e20; color: #c8e6c9;
+            text-align: center; padding: 24px; font-size: 14px; margin-top: 40px;
+        }
+        footer span { color: #a5d6a7; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-logo">🌿 Eco<span>Route</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">📊 Dashboard</a>
+            <a href="/multicity">🗺️ Multi-City</a>
+            <a href="/ghostroute">👻 Ghost Routes</a>
+            <a href="/travelplate">🍽️ TravelPlate</a>
+            <a href="/diary">Diary</a>
+            <a href="/leaderboard">Leaderboard</a>
+            <a href="/profile">Profile</a>
+            <a href="/logout" style="color:#ffcdd2;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="header">
+        <h1>🗺️ Multi-City Trip Optimizer</h1>
+        <p>Find the greenest and cheapest route across multiple cities</p>
+        <span class="badge">⚡ Powered by Dijkstra Algorithm</span>
+    </div>
+
+    <div class="content">
+        <div class="search-card">
+            <h2>Enter Your Cities</h2>
+            <p>Type cities separated by commas in travel order</p>
+            {% if error %}
+            <div class="error-msg">⚠️ {{ error }}</div>
+            {% endif %}
+            <form method="POST" action="/multicity">
+                <input type="text" name="cities"
+                    placeholder="e.g. Chennai, Bangalore, Hyderabad, Delhi"
+                    value="{% if legs %}{{ cities | join(', ') }}{% endif %}" required />
+                <button type="submit" class="btn">🔍 Optimize My Route</button>
+            </form>
+        </div>
+
+        {% if legs %}
+
+        <!-- ROUTE PATH -->
+        <div class="route-path">
+            {% for city in cities %}
+            <span class="city-pill">📍 {{ city }}</span>
+            {% if not loop.last %}<span class="arrow">→</span>{% endif %}
+            {% endfor %}
+        </div>
+
+        <!-- SUMMARY -->
+        <div class="section-title">📊 Route Summary</div>
+        <div class="summary-row">
+            <div class="sum-card">
+                <div class="val">{{ cities | length - 1 }}</div>
+                <div class="lbl">Total Legs</div>
+            </div>
+            <div class="sum-card">
+                <div class="val">{{ total_distance }} km</div>
+                <div class="lbl">Total Distance</div>
+            </div>
+            <div class="sum-card green">
+                <div class="val">{{ total_carbon_green }} kg</div>
+                <div class="lbl">🌱 Greenest CO₂</div>
+            </div>
+            <div class="sum-card">
+                <div class="val">₹{{ total_cost_green }}</div>
+                <div class="lbl">Greenest Cost</div>
+            </div>
+            <div class="sum-card green">
+                <div class="val">{{ total_carbon_cheap }} kg</div>
+                <div class="lbl">💰 Cheapest CO₂</div>
+            </div>
+            <div class="sum-card">
+                <div class="val">₹{{ total_cost_cheap }}</div>
+                <div class="lbl">Cheapest Cost</div>
+            </div>
+            <div class="sum-card green">
+                <div class="val">{{ carbon_saved_green }} kg</div>
+                <div class="lbl">CO₂ Saved vs Flying</div>
+            </div>
+        </div>
+
+        <!-- LEG BY LEG -->
+        <div class="section-title">🛤️ Leg by Leg Breakdown</div>
+        {% for leg in legs %}
+        <div class="leg-card">
+            <div class="leg-header">
+                Leg {{ loop.index }}: {{ leg.from }} → {{ leg.to }}
+                &nbsp;|&nbsp; {{ leg.distance }} km
+            </div>
+            <div class="leg-options">
+                <div class="leg-option green-opt">
+                    <div class="opt-label">🌱 Greenest Option</div>
+                    <div class="opt-transport">{{ leg.green_icon }} {{ leg.green_transport }}</div>
+                    <div class="opt-stats">
+                        <div class="opt-stat">
+                            <div class="v">{{ leg.green_carbon }} kg</div>
+                            <div class="l">CO₂</div>
+                        </div>
+                        <div class="opt-stat">
+                            <div class="v">₹{{ leg.green_cost }}</div>
+                            <div class="l">Cost</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="leg-option cheap-opt">
+                    <div class="opt-label">💰 Cheapest Option</div>
+                    <div class="opt-transport">{{ leg.cheap_icon }} {{ leg.cheap_transport }}</div>
+                    <div class="opt-stats">
+                        <div class="opt-stat">
+                            <div class="v">{{ leg.cheap_carbon }} kg</div>
+                            <div class="l">CO₂</div>
+                        </div>
+                        <div class="opt-stat">
+                            <div class="v">₹{{ leg.cheap_cost }}</div>
+                            <div class="l">Cost</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endif %}
+    </div>
+
+    <footer>
+        <p>🌿 <span>EcoRoute</span> — Travel Smart. Save the Planet.</p>
+    </footer>
+</body>
+</html>

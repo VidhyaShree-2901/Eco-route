@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - Sustainable Travel Planner</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background: #f0f7f0;
+            min-height: 100vh;
+        }
+
+        nav {
+            background: #1b5e20;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .nav-logo { color: white; font-size: 24px; font-weight: 700; letter-spacing: 1px; }
+        .nav-logo span { color: #a5d6a7; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { color: #c8e6c9; text-decoration: none; font-size: 15px; transition: color 0.3s; }
+        .nav-links a:hover { color: white; }
+
+        .profile-menu { position: relative; }
+        .profile-icon {
+            width: 38px;
+            height: 38px;
+            background: #a5d6a7;
+            color: #1b5e20;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .profile-icon:hover { background: white; }
+        .profile-dropdown {
+            display: none;
+            position: absolute;
+            right: 0;
+            top: 48px;
+            background: white;
+            border-radius: 14px;
+            padding: 12px;
+            min-width: 200px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+            z-index: 999;
+        }
+        .profile-dropdown.show { display: block; }
+        .profile-name { font-weight: 700; color: #1b5e20; font-size: 15px; padding: 4px 8px; }
+        .profile-email { font-size: 12px; color: #999; padding: 2px 8px 8px; }
+        .profile-dropdown a {
+            display: block;
+            padding: 8px 10px;
+            color: #333;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: background 0.2s;
+        }
+        .profile-dropdown a:hover { background: #e8f5e9; color: #1b5e20; }
+
+        .hero {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32, #388e3c);
+            color: white;
+            padding: 80px 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .hero-text { flex: 1; min-width: 300px; }
+        .hero-text h1 { font-size: 48px; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }
+        .hero-text h1 span { color: #a5d6a7; }
+        .hero-text p { font-size: 18px; color: #c8e6c9; margin-bottom: 30px; line-height: 1.6; }
+        .hero-stats { display: flex; gap: 30px; flex-wrap: wrap; }
+        .stat-box {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            padding: 16px 24px;
+            text-align: center;
+        }
+        .stat-box h3 { font-size: 28px; font-weight: 800; color: #a5d6a7; }
+        .stat-box p { font-size: 12px; color: #c8e6c9; margin-top: 4px; }
+
+        .search-section {
+            max-width: 900px;
+            margin: -40px auto 60px;
+            padding: 0 20px;
+            position: relative;
+            z-index: 10;
+        }
+        .search-card {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.15);
+        }
+        .search-card h2 { color: #1b5e20; font-size: 22px; margin-bottom: 24px; text-align: center; }
+
+        .error-msg {
+            background: #ffebee;
+            color: #c62828;
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            text-align: center;
+        }
+
+        .form-row { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 20px; }
+        .form-group { flex: 1; min-width: 200px; position: relative; }
+
+        label {
+            font-size: 13px;
+            color: #444;
+            font-weight: 600;
+            display: block;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            outline: none;
+            transition: border 0.3s;
+            background: #fafafa;
+        }
+        input[type="text"]:focus { border-color: #2e7d32; background: white; }
+
+        .suggestions {
+            background: white;
+            border: 2px solid #2e7d32;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            position: absolute;
+            width: 100%;
+            z-index: 999;
+            display: none;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        .suggestion-item {
+            padding: 10px 16px;
+            cursor: pointer;
+            font-size: 14px;
+            color: #333;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        .suggestion-item:hover { background: #e8f5e9; color: #1b5e20; font-weight: 600; }
+
+        .mood-label {
+            font-size: 13px;
+            color: #444;
+            font-weight: 600;
+            margin-bottom: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .mood-group { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 24px; }
+        .mood-btn {
+            flex: 1;
+            min-width: 120px;
+            padding: 14px 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            background: white;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .mood-btn .mood-icon { font-size: 24px; display: block; margin-bottom: 6px; }
+        .mood-btn .mood-name { font-weight: 600; color: #444; display: block; }
+        .mood-btn .mood-desc { font-size: 11px; color: #999; display: block; margin-top: 2px; }
+        .mood-btn:hover, .mood-btn.active { border-color: #2e7d32; background: #e8f5e9; }
+        .mood-btn.active .mood-name { color: #1b5e20; }
+
+        .search-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            letter-spacing: 0.5px;
+        }
+        .search-btn:hover {
+            background: linear-gradient(135deg, #1b5e20, #0a3d0a);
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(27,94,32,0.3);
+        }
+
+        .features { background: white; padding: 60px 40px; }
+        .features h2 { text-align: center; color: #1b5e20; font-size: 32px; margin-bottom: 10px; }
+        .features p.subtitle { text-align: center; color: #777; margin-bottom: 40px; font-size: 16px; }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        .feature-card {
+            background: #f9f9f9;
+            border-radius: 16px;
+            padding: 28px 24px;
+            text-align: center;
+            border: 1px solid #e8f5e9;
+            transition: all 0.3s;
+        }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: 0 10px 30px rgba(0,0,0,0.08); border-color: #a5d6a7; }
+        .feature-icon { font-size: 40px; margin-bottom: 14px; }
+        .feature-card h3 { color: #2e7d32; font-size: 17px; margin-bottom: 8px; }
+        .feature-card p { color: #666; font-size: 14px; line-height: 1.5; }
+
+        .how-it-works { background: #f0f7f0; padding: 60px 40px; }
+        .how-it-works h2 { text-align: center; color: #1b5e20; font-size: 32px; margin-bottom: 40px; }
+        .steps { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto; }
+        .step {
+            background: white;
+            border-radius: 16px;
+            padding: 28px 24px;
+            text-align: center;
+            flex: 1;
+            min-width: 180px;
+            max-width: 220px;
+        }
+        .step-number {
+            background: #2e7d32;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 16px;
+            margin: 0 auto 14px;
+        }
+        .step-icon { font-size: 32px; margin-bottom: 12px; }
+        .step h3 { color: #1b5e20; font-size: 15px; margin-bottom: 6px; }
+        .step p { color: #777; font-size: 13px; line-height: 1.5; }
+
+        footer {
+            background: #1b5e20;
+            color: #c8e6c9;
+            text-align: center;
+            padding: 30px 40px;
+            font-size: 14px;
+        }
+        footer span { color: #a5d6a7; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-logo">🌿 Eco<span>Route</span></div>
+        <div class="nav-links">
+    <a href="/">Home</a>
+    <a href="/dashboard">📊 Dashboard</a>
+    <a href="/multicity">🗺️ Multi-City</a>
+    <a href="/ghostroute">👻 Ghost Routes</a>
+    <a href="/travelplate">🍽️ TravelPlate</a>
+    <a href="/diary">Diary</a>
+    <a href="/leaderboard">Leaderboard</a>
+    {% if session.user_name %}
+    <div class="profile-menu">
+        <div class="profile-icon" onclick="toggleMenu()">
+            {{ session.user_name[0] | upper }}
+        </div>
+        <div class="profile-dropdown" id="profileDropdown">
+            <div class="profile-name">{{ session.user_name }}</div>
+            <div class="profile-email">{{ session.user_email }}</div>
+            <hr style="margin: 8px 0; border-color: #e0e0e0;">
+            <a href="/profile">👤 My Profile</a>
+            <a href="/dashboard">📊 Dashboard</a>
+            <a href="/diary">📓 Carbon Diary</a>
+            <a href="/leaderboard">🏆 Leaderboard</a>
+            <hr style="margin: 8px 0; border-color: #e0e0e0;">
+            <a href="/logout" style="color: #c62828;">🚪 Logout</a>
+        </div>
+    </div>
+    {% else %}
+    <a href="/login" style="background: #a5d6a7; color: #1b5e20; padding: 8px 18px; border-radius: 20px; font-weight: 700;">Login</a>
+    {% endif %}
+</div>
+    </nav>
+
+    <div class="hero">
+        <div class="hero-text">
+            <h1>Travel Smart.<br><span>Save the Planet.</span></h1>
+            <p>Compare travel options by cost, time, and carbon footprint.<br>Make eco-friendly choices — effortlessly.</p>
+            <div class="hero-stats">
+                <div class="stat-box">
+                    <h3>24%</h3>
+                    <p>of global CO₂ from transport</p>
+                </div>
+                <div class="stat-box">
+                    <h3>6x</h3>
+                    <p>less carbon — train vs flight</p>
+                </div>
+                <div class="stat-box">
+                    <h3>Free</h3>
+                    <p>always free to use</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="search-section">
+        <div class="search-card">
+            <h2>🔍 Plan Your Eco Trip</h2>
+
+            {% if error %}
+            <div class="error-msg">⚠️ {{ error }}</div>
+            {% endif %}
+
+            <form action="/results" method="POST">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>From</label>
+                        <input type="text" id="source-input" name="source" placeholder="Type any city in India" required autocomplete="off" />
+                        <div id="source-suggestions" class="suggestions"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>To</label>
+                        <input type="text" id="dest-input" name="destination" placeholder="Type any city in India" required autocomplete="off" />
+                        <div id="dest-suggestions" class="suggestions"></div>
+                    </div>
+                </div>
+
+                <div class="mood-label">Choose Your Travel Mood</div>
+                <div class="mood-group">
+                    <button type="button" class="mood-btn active" onclick="setMood(this, 'greenest')">
+                        <span class="mood-icon">🌱</span>
+                        <span class="mood-name">Greenest</span>
+                        <span class="mood-desc">Lowest carbon</span>
+                    </button>
+                    <button type="button" class="mood-btn" onclick="setMood(this, 'cheapest')">
+                        <span class="mood-icon">💰</span>
+                        <span class="mood-name">Cheapest</span>
+                        <span class="mood-desc">Save money</span>
+                    </button>
+                    <button type="button" class="mood-btn" onclick="setMood(this, 'fastest')">
+                        <span class="mood-icon">⚡</span>
+                        <span class="mood-name">Fastest</span>
+                        <span class="mood-desc">Save time</span>
+                    </button>
+                    <button type="button" class="mood-btn" onclick="setMood(this, 'scenic')">
+                        <span class="mood-icon">🏔️</span>
+                        <span class="mood-name">Scenic</span>
+                        <span class="mood-desc">Enjoy the journey</span>
+                    </button>
+                </div>
+                <input type="hidden" name="mood" id="mood" value="greenest" />
+
+                <button type="submit" class="search-btn">🌿 Find Eco Routes</button>
+            </form>
+        </div>
+    </div>
+
+    <div class="features">
+        <h2>Why EcoRoute?</h2>
+        <p class="subtitle">Everything you need to travel sustainably</p>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🌍</div>
+                <h3>Carbon Calculator</h3>
+                <p>See exact CO₂ emissions for every transport mode on your route</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏅</div>
+                <h3>Eco Score Badge</h3>
+                <p>Green, Yellow, or Red rating makes the best choice obvious instantly</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🌳</div>
+                <h3>Carbon Offset Tip</h3>
+                <p>Know exactly how many trees to plant to neutralize your trip</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📓</div>
+                <h3>Carbon Diary</h3>
+                <p>Track your personal carbon footprint over time and see your progress</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🏆</div>
+                <h3>Leaderboard</h3>
+                <p>Compete with others to be the greenest traveler this week</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Mood Filter</h3>
+                <p>Filter by Greenest, Cheapest, Fastest, or Scenic — your choice</p>
+            </div>
+        </div>
+    </div>
+
+    <div class="how-it-works">
+        <h2>How It Works</h2>
+        <div class="steps">
+            <div class="step">
+                <div class="step-number">1</div>
+                <div class="step-icon">📍</div>
+                <h3>Enter Route</h3>
+                <p>Type any source and destination city in India</p>
+            </div>
+            <div class="step">
+                <div class="step-number">2</div>
+                <div class="step-icon">🎯</div>
+                <h3>Pick Mood</h3>
+                <p>Select how you want to travel today</p>
+            </div>
+            <div class="step">
+                <div class="step-number">3</div>
+                <div class="step-icon">📊</div>
+                <h3>Compare Options</h3>
+                <p>See cost, time and carbon for all modes</p>
+            </div>
+            <div class="step">
+                <div class="step-number">4</div>
+                <div class="step-icon">🌱</div>
+                <h3>Travel Green</h3>
+                <p>Choose the best option and save the planet</p>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>🌿 <span>EcoRoute</span> — Travel Smart. Save the Planet. &nbsp;|&nbsp; Built for a greener tomorrow</p>
+    </footer>
+
+    <script>
+        const cities = [
+            "Agartala", "Agra", "Ahmedabad", "Aizawl", "Allahabad", "Amritsar",
+            "Aurangabad", "Bangalore", "Belgaum", "Bhopal", "Bhubaneswar", "Bilaspur",
+            "Chandigarh", "Chennai", "Coimbatore", "Dehradun", "Delhi", "Dhanbad",
+            "Erode", "Faridabad", "Gangtok", "Goa", "Gulbarga", "Guwahati",
+            "Gwalior", "Hubli", "Hyderabad", "Imphal", "Indore", "Itanagar",
+            "Jabalpur", "Jaipur", "Jammu", "Jodhpur", "Kanpur", "Kochi",
+            "Kohima", "Kolkata", "Kollam", "Kozhikode", "Kurnool", "Leh",
+            "Lucknow", "Ludhiana", "Madurai", "Mangalore", "Meerut", "Mumbai",
+            "Mysore", "Nagpur", "Nashik", "Nellore", "Panaji", "Patna",
+            "Port Blair", "Pune", "Raipur", "Rajkot", "Ranchi", "Salem",
+            "Shillong", "Shimla", "Srinagar", "Surat", "Thanjavur",
+            "Thiruvananthapuram", "Thrissur", "Thoothukudi", "Tiruchirappalli",
+            "Tirunelveli", "Tiruvallur", "Udaipur", "Ujjain", "Vadodara",
+            "Varanasi", "Vellore", "Vijayawada", "Visakhapatnam", "Warangal"
+        ];
+
+        function setupAutocomplete(inputId, suggestionsId) {
+            const input = document.getElementById(inputId);
+            const suggestionsBox = document.getElementById(suggestionsId);
+
+            input.addEventListener('input', function () {
+                const query = this.value.toLowerCase();
+                suggestionsBox.innerHTML = '';
+
+                if (query.length < 1) {
+                    suggestionsBox.style.display = 'none';
+                    return;
+                }
+
+                const filtered = cities.filter(city =>
+                    city.toLowerCase().startsWith(query)
+                );
+
+                if (filtered.length === 0) {
+                    suggestionsBox.style.display = 'none';
+                    return;
+                }
+
+                filtered.forEach(city => {
+                    const item = document.createElement('div');
+                    item.classList.add('suggestion-item');
+                    item.textContent = city;
+                    item.addEventListener('click', function () {
+                        input.value = city;
+                        suggestionsBox.style.display = 'none';
+                    });
+                    suggestionsBox.appendChild(item);
+                });
+
+                suggestionsBox.style.display = 'block';
+            });
+
+            document.addEventListener('click', function (e) {
+                if (!input.contains(e.target) && !suggestionsBox.contains(e.target)) {
+                    suggestionsBox.style.display = 'none';
+                }
+            });
+        }
+
+        setupAutocomplete('source-input', 'source-suggestions');
+        setupAutocomplete('dest-input', 'dest-suggestions');
+
+        function setMood(btn, mood) {
+            document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('mood').value = mood;
+        }
+
+        function toggleMenu() {
+            document.getElementById('profileDropdown').classList.toggle('show');
+        }
+        document.addEventListener('click', function(e) {
+            const menu = document.querySelector('.profile-menu');
+            if (menu && !menu.contains(e.target)) {
+                document.getElementById('profileDropdown').classList.remove('show');
+            }
+        });
+    </script>
+
+</body>
+</html>

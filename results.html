@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - Results</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f7f0; min-height: 100vh; }
+
+        nav {
+            background: #1b5e20;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .nav-logo { color: white; font-size: 24px; font-weight: 700; }
+        .nav-logo span { color: #a5d6a7; }
+        .nav-links { display: flex; gap: 30px; }
+        .nav-links a { color: #c8e6c9; text-decoration: none; font-size: 15px; }
+        .nav-links a:hover { color: white; }
+
+        .header {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 { font-size: 32px; margin-bottom: 8px; }
+        .header p { color: #c8e6c9; font-size: 16px; margin-bottom: 12px; }
+        .route-tag {
+            display: inline-block;
+            background: rgba(255,255,255,0.15);
+            border-radius: 30px;
+            padding: 8px 24px;
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 14px;
+        }
+        .distance-tags {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+        }
+        .distance-tag {
+            background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 20px;
+            padding: 6px 16px;
+            font-size: 14px;
+            color: #c8e6c9;
+        }
+
+        .content { max-width: 1000px; margin: 0 auto; padding: 40px 20px; }
+
+        .best-option {
+            background: white;
+            border-radius: 16px;
+            padding: 28px;
+            margin-bottom: 30px;
+            border-left: 6px solid #2e7d32;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+        .best-option h2 { color: #1b5e20; font-size: 20px; margin-bottom: 16px; }
+        .best-stats { display: flex; gap: 20px; flex-wrap: wrap; }
+        .best-stat {
+            flex: 1;
+            min-width: 100px;
+            background: #f0f7f0;
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        .best-stat .val { font-size: 26px; font-weight: 800; color: #1b5e20; }
+        .best-stat .lbl { font-size: 12px; color: #777; margin-top: 4px; }
+        .best-desc {
+            margin-top: 16px;
+            background: #e8f5e9;
+            border-radius: 10px;
+            padding: 12px 16px;
+            font-size: 14px;
+            color: #2e7d32;
+            font-weight: 500;
+        }
+
+        .save-hint {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 12px;
+            padding: 12px 20px;
+            font-size: 14px;
+            color: #795548;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .results-title { font-size: 20px; font-weight: 700; color: #1b5e20; margin-bottom: 16px; }
+
+        .result-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            transition: transform 0.2s;
+        }
+        .result-card:hover { transform: translateY(-2px); }
+        .result-card.top { border-left: 5px solid #2e7d32; }
+
+        .transport-icon { font-size: 34px; min-width: 55px; text-align: center; }
+        .transport-info { flex: 1; min-width: 160px; }
+        .transport-name { font-size: 18px; font-weight: 700; color: #1b5e20; }
+        .transport-desc { font-size: 12px; color: #999; margin-top: 3px; }
+        .eco-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 6px;
+        }
+
+        .result-stats { display: flex; gap: 14px; flex-wrap: wrap; }
+        .result-stat { text-align: center; min-width: 75px; }
+        .result-stat .val { font-size: 18px; font-weight: 700; color: #333; }
+        .result-stat .lbl { font-size: 11px; color: #999; text-transform: uppercase; margin-top: 2px; }
+
+        .trees-tip {
+            background: #e8f5e9;
+            border-radius: 10px;
+            padding: 8px 14px;
+            font-size: 13px;
+            color: #2e7d32;
+            min-width: 100px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .save-btn {
+            padding: 10px 18px;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            transition: all 0.2s;
+            min-width: 90px;
+        }
+        .save-btn:hover {
+            background: #1b5e20;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(27,94,32,0.3);
+        }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 14px 32px;
+            background: #2e7d32;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .back-btn:hover { background: #1b5e20; }
+
+        footer {
+            background: #1b5e20;
+            color: #c8e6c9;
+            text-align: center;
+            padding: 24px;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+        footer span { color: #a5d6a7; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-logo">🌿 Eco<span>Route</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/diary">My Carbon Diary</a>
+            <a href="/leaderboard">Leaderboard</a>
+        </div>
+    </nav>
+
+    <div class="header">
+        <h1>Hi {{ user_name }}! 👋 Here are your eco routes</h1>
+        <p>Sorted by your mood: <strong>{{ mood | capitalize }}</strong></p>
+        <div class="route-tag">📍 {{ source }} → {{ destination }}</div>
+        <div class="distance-tags">
+    {% if flight_available %}
+    <span class="distance-tag">✈️ Flight: {{ straight_distance }} km</span>
+    {% endif %}
+    <span class="distance-tag">🚆 Rail: {{ train_distance }} km</span>
+    <span class="distance-tag">🚗 Road: {{ road_distance }} km</span>
+    {% if metro_available %}
+    <span class="distance-tag">🚇 Metro: {{ train_distance }} km</span>
+    {% endif %}
+</div>
+    </div>
+
+    <div class="content">
+
+        <!-- BEST OPTION -->
+        <div class="best-option">
+            <h2>⭐ Best Option for You — {{ best.icon }} {{ best.transport }}</h2>
+            <div class="best-stats">
+                <div class="best-stat">
+                    <div class="val">{{ best.distance }} km</div>
+                    <div class="lbl">Distance</div>
+                </div>
+                <div class="best-stat">
+                    <div class="val">{{ best.carbon }} kg</div>
+                    <div class="lbl">CO₂ Emissions</div>
+                </div>
+                <div class="best-stat">
+                    <div class="val">₹{{ best.cost }}</div>
+                    <div class="lbl">Estimated Cost</div>
+                </div>
+                <div class="best-stat">
+                    <div class="val">{{ best.time }}</div>
+                    <div class="lbl">Travel Time</div>
+                </div>
+                <div class="best-stat">
+                    <div class="val">🌳 {{ best.trees }}</div>
+                    <div class="lbl">Trees to offset</div>
+                </div>
+            </div>
+            <div class="best-desc">
+                💡 {{ best.description }}
+            </div>
+        </div>
+
+        <!-- SAVE HINT -->
+        <div class="save-hint">
+            💾 Click <strong>Save Trip</strong> on any option below to add it to your Carbon Diary
+        </div>
+
+        <!-- ALL OPTIONS -->
+        <div class="results-title">📊 All Travel Options Compared</div>
+
+        {% for r in results %}
+        <div class="result-card {% if loop.first %}top{% endif %}">
+            <div class="transport-icon">{{ r.icon }}</div>
+            <div class="transport-info">
+                <div class="transport-name">{{ r.transport }}</div>
+                <div class="transport-desc">{{ r.description }}</div>
+                <div class="eco-badge" style="background: {{ r.score_bg }}; color: {{ r.score_color }};">
+                    {{ r.score_label }}
+                </div>
+            </div>
+            <div class="result-stats">
+                <div class="result-stat">
+                    <div class="val">{{ r.distance }} km</div>
+                    <div class="lbl">Distance</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">{{ r.carbon }} kg</div>
+                    <div class="lbl">CO₂</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">₹{{ r.cost }}</div>
+                    <div class="lbl">Cost</div>
+                </div>
+                <div class="result-stat">
+                    <div class="val">{{ r.time }}</div>
+                    <div class="lbl">Time</div>
+                </div>
+            </div>
+            <div class="trees-tip">🌳 {{ r.trees }} trees<br>to offset</div>
+            <form method="POST" action="/save_trip">
+                <input type="hidden" name="source" value="{{ source }}">
+                <input type="hidden" name="destination" value="{{ destination }}">
+                <input type="hidden" name="transport" value="{{ r.transport }}">
+                <input type="hidden" name="carbon" value="{{ r.carbon }}">
+                <input type="hidden" name="cost" value="{{ r.cost }}">
+                <input type="hidden" name="distance" value="{{ r.distance }}">
+                <button type="submit" class="save-btn">💾 Save Trip</button>
+            </form>
+        </div>
+        {% endfor %}
+
+        <a href="/" class="back-btn">🔍 Search Another Route</a>
+    </div>
+
+    <footer>
+        <p>🌿 <span>EcoRoute</span> — Travel Smart. Save the Planet.</p>
+    </footer>
+
+</body>
+</html>

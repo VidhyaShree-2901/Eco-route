@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - My Carbon Diary</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f7f0; min-height: 100vh; }
+
+        nav {
+            background: #1b5e20;
+            padding: 16px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .nav-logo { color: white; font-size: 24px; font-weight: 700; }
+        .nav-logo span { color: #a5d6a7; }
+        .nav-links { display: flex; gap: 30px; align-items: center; }
+        .nav-links a { color: #c8e6c9; text-decoration: none; font-size: 15px; }
+        .nav-links a:hover { color: white; }
+
+        .header {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+        .header h1 { font-size: 32px; margin-bottom: 8px; }
+        .header p { color: #c8e6c9; font-size: 16px; }
+        .header .user-greeting {
+            color: #a5d6a7;
+            font-size: 16px;
+            margin-top: 14px;
+            font-weight: 500;
+        }
+        .header .user-greeting strong { color: white; }
+
+        .content { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+
+        .summary-cards {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+        .summary-card {
+            flex: 1;
+            min-width: 150px;
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        .summary-card .val { font-size: 32px; font-weight: 800; color: #1b5e20; }
+        .summary-card .lbl { font-size: 13px; color: #777; margin-top: 6px; }
+
+        .diary-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1b5e20;
+            margin-bottom: 16px;
+        }
+
+        .diary-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 14px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            transition: transform 0.2s;
+        }
+        .diary-card:hover { transform: translateY(-2px); }
+        .diary-icon { font-size: 36px; min-width: 50px; text-align: center; }
+        .diary-info { flex: 1; min-width: 200px; }
+        .diary-route { font-size: 17px; font-weight: 700; color: #1b5e20; }
+        .diary-date { font-size: 13px; color: #999; margin-top: 3px; }
+        .diary-transport {
+            font-size: 13px;
+            color: #2e7d32;
+            font-weight: 600;
+            margin-top: 4px;
+        }
+        .diary-carbon {
+            text-align: center;
+            min-width: 100px;
+        }
+        .diary-carbon .val { font-size: 24px; font-weight: 800; color: #1b5e20; }
+        .diary-carbon .lbl { font-size: 12px; color: #999; }
+
+        .diary-cost {
+            text-align: center;
+            min-width: 80px;
+        }
+        .diary-cost .val { font-size: 20px; font-weight: 700; color: #333; }
+        .diary-cost .lbl { font-size: 12px; color: #999; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+        .empty-state .icon { font-size: 60px; margin-bottom: 16px; }
+        .empty-state p { font-size: 16px; }
+
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 14px 32px;
+            background: #2e7d32;
+            color: white;
+            border-radius: 12px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .back-btn:hover { background: #1b5e20; }
+
+        footer {
+            background: #1b5e20;
+            color: #c8e6c9;
+            text-align: center;
+            padding: 24px;
+            font-size: 14px;
+            margin-top: 40px;
+        }
+        footer span { color: #a5d6a7; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-logo">🌿 Eco<span>Route</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/diary">My Carbon Diary</a>
+            <a href="/leaderboard">Leaderboard</a>
+            <a href="/profile">Profile</a>
+            <a href="/logout" style="color:#ffcdd2;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="header">
+        <h1>📓 My Carbon Diary</h1>
+        <p>Track your personal carbon footprint over time</p>
+        <p class="user-greeting">Showing diary for: <strong>{{ user }}</strong></p>
+    </div>
+
+    <div class="content">
+
+        {% if trips %}
+        <!-- SUMMARY -->
+        <div class="summary-cards">
+            <div class="summary-card">
+                <div class="val">{{ trips | length }}</div>
+                <div class="lbl">Total Trips</div>
+            </div>
+            <div class="summary-card">
+                <div class="val">{{ total_carbon }} kg</div>
+                <div class="lbl">Total CO₂</div>
+            </div>
+            <div class="summary-card">
+                <div class="val">{{ total_trees }}</div>
+                <div class="lbl">Trees Needed</div>
+            </div>
+            <div class="summary-card">
+                <div class="val">₹{{ total_cost }}</div>
+                <div class="lbl">Total Spent</div>
+            </div>
+        </div>
+
+        <div class="diary-title">📋 Your Trip History — {{ user }}</div>
+
+        {% for trip in trips %}
+        <div class="diary-card">
+            <div class="diary-icon">
+                {% if trip.transport == 'Flight' %} ✈️
+                {% elif trip.transport == 'Train' %} 🚆
+                {% elif trip.transport == 'Bus' %} 🚌
+                {% elif trip.transport == 'Car' %} 🚗
+                {% elif trip.transport == 'Electric Car' %} ⚡🚗
+                {% elif trip.transport == 'Electric Bus' %} ⚡🚌
+                {% elif trip.transport == 'Hybrid Car' %} 🔋🚗
+                {% elif trip.transport == 'Metro/Rapid Rail' %} 🚇
+                {% else %} 🚲
+                {% endif %}
+            </div>
+            <div class="diary-info">
+                <div class="diary-route">{{ trip.source }} → {{ trip.destination }}</div>
+                <div class="diary-date">📅 {{ trip.date }}</div>
+                <div class="diary-transport">{{ trip.transport }}</div>
+            </div>
+            <div class="diary-carbon">
+                <div class="val">{{ trip.carbon_kg }} kg</div>
+                <div class="lbl">CO₂</div>
+            </div>
+            <div class="diary-cost">
+                <div class="val">₹{{ trip.cost }}</div>
+                <div class="lbl">Cost</div>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📭</div>
+            <p>No trips yet, <strong>{{ user }}</strong>!<br>Plan a route and save a trip to start your diary.</p>
+        </div>
+        {% endif %}
+
+        <a href="/" class="back-btn">🔍 Plan a New Trip</a>
+    </div>
+
+    <footer>
+        <p>🌿 <span>EcoRoute</span> — Travel Smart. Save the Planet.</p>
+    </footer>
+
+</body>
+</html>

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - Dashboard</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f7f0; min-height: 100vh; }
+
+        nav {
+            background: #1b5e20; padding: 16px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
+        }
+        .nav-logo { color: white; font-size: 24px; font-weight: 700; }
+        .nav-logo span { color: #a5d6a7; }
+        .nav-links { display: flex; gap: 24px; align-items: center; flex-wrap: wrap; }
+        .nav-links a { color: #c8e6c9; text-decoration: none; font-size: 15px; }
+        .nav-links a:hover { color: white; }
+        .nav-links a.active { color: white; font-weight: 700; border-bottom: 2px solid #a5d6a7; }
+
+        .header {
+            background: linear-gradient(135deg, #0d3b1e, #1b5e20, #2e7d32);
+            color: white; padding: 40px; text-align: center;
+        }
+        .header h1 { font-size: 32px; margin-bottom: 8px; }
+        .header p { color: #c8e6c9; font-size: 16px; }
+
+        .content { max-width: 1100px; margin: 0 auto; padding: 40px 20px; }
+
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 16px; margin-bottom: 30px;
+        }
+        .stat-card {
+            background: white; border-radius: 16px; padding: 24px;
+            text-align: center; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            transition: transform 0.2s;
+        }
+        .stat-card:hover { transform: translateY(-3px); }
+        .stat-card .icon { font-size: 32px; margin-bottom: 10px; }
+        .stat-card .val { font-size: 28px; font-weight: 800; color: #1b5e20; }
+        .stat-card .lbl { font-size: 12px; color: #777; margin-top: 4px; }
+        .stat-card.green { background: linear-gradient(135deg, #1b5e20, #2e7d32); }
+        .stat-card.green .val { color: #a5d6a7; }
+        .stat-card.green .lbl { color: #c8e6c9; }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px; margin-bottom: 30px;
+        }
+        .chart-card {
+            background: white; border-radius: 16px; padding: 24px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+        }
+        .chart-card h3 { font-size: 16px; font-weight: 700; color: #1b5e20; margin-bottom: 20px; }
+        .chart-container { position: relative; height: 250px; }
+
+        .no-data {
+            display: flex; align-items: center; justify-content: center;
+            height: 200px; color: #aaa; font-size: 14px; font-style: italic;
+        }
+
+        .section-title { font-size: 20px; font-weight: 700; color: #1b5e20; margin-bottom: 16px; }
+
+        .trip-row {
+            background: white; border-radius: 12px; padding: 16px 20px;
+            margin-bottom: 10px; display: flex; align-items: center;
+            gap: 16px; flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+        .trip-row:hover { transform: translateY(-2px); }
+        .trip-icon { font-size: 28px; min-width: 40px; text-align: center; }
+        .trip-info { flex: 1; min-width: 150px; }
+        .trip-route { font-size: 15px; font-weight: 700; color: #1b5e20; }
+        .trip-date { font-size: 12px; color: #999; margin-top: 3px; }
+        .trip-val { text-align: center; min-width: 70px; }
+        .trip-val .v { font-size: 16px; font-weight: 700; color: #333; }
+        .trip-val .l { font-size: 11px; color: #999; }
+
+        footer {
+            background: #1b5e20; color: #c8e6c9;
+            text-align: center; padding: 24px; font-size: 14px; margin-top: 40px;
+        }
+        footer span { color: #a5d6a7; font-weight: 600; }
+
+        @media (max-width: 768px) { .charts-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-logo">🌿 Eco<span>Route</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard" class="active">📊 Dashboard</a>
+            <a href="/diary">Diary</a>
+            <a href="/leaderboard">Leaderboard</a>
+            <a href="/profile">Profile</a>
+            <a href="/logout" style="color:#ffcdd2;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="header">
+        <h1>📊 My Impact Dashboard</h1>
+        <p>Your complete carbon footprint and travel analytics</p>
+    </div>
+
+    <div class="content">
+        {% if trips %}
+        <div class="stat-grid">
+            <div class="stat-card">
+                <div class="icon">🗺️</div>
+                <div class="val">{{ trips | length }}</div>
+                <div class="lbl">Total Trips</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🌍</div>
+                <div class="val">{{ total_carbon }} kg</div>
+                <div class="lbl">Total CO₂</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">📏</div>
+                <div class="val">{{ total_distance }} km</div>
+                <div class="lbl">Total Distance</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">💰</div>
+                <div class="val">₹{{ total_cost }}</div>
+                <div class="lbl">Total Spent</div>
+            </div>
+            <div class="stat-card green">
+                <div class="icon">🌱</div>
+                <div class="val">{{ carbon_saved }} kg</div>
+                <div class="lbl">CO₂ Saved vs Flying</div>
+            </div>
+            <div class="stat-card green">
+                <div class="icon">💵</div>
+                <div class="val">₹{{ money_saved }}</div>
+                <div class="lbl">Money Saved vs Flying</div>
+            </div>
+            <div class="stat-card">
+                <div class="icon">🌳</div>
+                <div class="val">{{ total_trees }}</div>
+                <div class="lbl">Trees to Offset</div>
+            </div>
+            <div class="stat-card green">
+                <div class="icon">🏆</div>
+                <div class="val">#{{ rank }}</div>
+                <div class="lbl">Your Green Rank</div>
+            </div>
+        </div>
+
+        <div class="charts-grid">
+            <div class="chart-card">
+                <h3>🚗 Transport Mode Breakdown</h3>
+                <div class="chart-container">
+                    <canvas id="transportChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>📅 Carbon Over Time</h3>
+                <div class="chart-container">
+                    <canvas id="dateChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>🌱 CO₂ Saved vs If All Flights</h3>
+                <div class="chart-container">
+                    <canvas id="savingsChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>📊 Trips per Transport Mode</h3>
+                <div class="chart-container">
+                    <canvas id="tripsChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-card">
+                <h3>📈 Carbon Saved Trend</h3>
+                <div class="chart-container">
+                    <canvas id="carbonChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <div class="section-title">📋 Recent Trips</div>
+        {% for trip in trips[:10] %}
+        <div class="trip-row">
+            <div class="trip-icon">{{ trip.icon }}</div>
+            <div class="trip-info">
+                <div class="trip-route">{{ trip.source }} → {{ trip.destination }}</div>
+                <div class="trip-date">{{ trip.transport }} · {{ trip.date }}</div>
+            </div>
+            <div class="trip-val">
+                <div class="v">{{ trip.carbon_kg }} kg</div>
+                <div class="l">CO₂</div>
+            </div>
+            <div class="trip-val">
+                <div class="v">₹{{ trip.cost }}</div>
+                <div class="l">Cost</div>
+            </div>
+            <div class="trip-val">
+                <div class="v">{{ trip.distance_km }} km</div>
+                <div class="l">Distance</div>
+            </div>
+        </div>
+        {% endfor %}
+
+        {% else %}
+        <div class="empty-state">
+            <div class="icon">📊</div>
+            <p>No trips yet! Search a route and save a trip to start seeing your dashboard.</p>
+            <a href="/" class="plan-btn">🔍 Plan a Trip</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <footer>
+        <p>🌿 <span>EcoRoute</span> — Travel Smart. Save the Planet.</p>
+    </footer>
+
+    {% if trips %}
+    <div id="chart-data"
+         data-transport='{{ transport_counts | default({}) | tojson }}'
+         data-dates='{{ date_carbon | default({}) | tojson }}'
+         data-total-carbon="{{ total_carbon | default(0) }}"
+         data-carbon-saved="{{ carbon_saved | default(0) }}"
+         data-total-cost="{{ total_cost | default(0) }}"
+         data-stats-labels='{{ (stats.labels if stats else []) | tojson }}'
+         data-stats-values='{{ (stats.values if stats else []) | tojson }}'
+         style="display:none;">
+    </div>
+
+    <script>
+        (function() {
+            var el = document.getElementById('chart-data');
+            var transportCounts = JSON.parse(el.getAttribute('data-transport') || '{}');
+            var dateCarbon = JSON.parse(el.getAttribute('data-dates') || '{}');
+            var totalCarbon = parseFloat(el.getAttribute('data-total-carbon') || '0');
+            var carbonSaved = parseFloat(el.getAttribute('data-carbon-saved') || '0');
+            
+            // Labels and Values for the trend chart
+            var statsLabels = JSON.parse(el.getAttribute('data-stats-labels') || '[]');
+            var statsValues = JSON.parse(el.getAttribute('data-stats-values') || '[]');
+
+            var COLORS = ['#2e7d32','#66bb6a','#a5d6a7','#1b5e20','#388e3c','#43a047','#81c784','#c8e6c9'];
+            var transportLabels = Object.keys(transportCounts);
+            var transportValues = Object.values(transportCounts);
+
+            // 1. Doughnut - Transport Mode
+            if (transportLabels.length > 0) {
+                new Chart(document.getElementById('transportChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: transportLabels,
+                        datasets: [{ data: transportValues, backgroundColor: COLORS }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            // 2. Line - Carbon Over Time
+            var dateKeys = Object.keys(dateCarbon).sort();
+            if (dateKeys.length > 0) {
+                new Chart(document.getElementById('dateChart'), {
+                    type: 'line',
+                    data: {
+                        labels: dateKeys,
+                        datasets: [{
+                            label: 'CO₂ (kg)',
+                            data: dateKeys.map(d => dateCarbon[d]),
+                            borderColor: '#2e7d32',
+                            fill: true,
+                            backgroundColor: 'rgba(46,125,50,0.1)',
+                            tension: 0.4
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+
+            // 3. Bar - Savings vs Reality
+            new Chart(document.getElementById('savingsChart'), {
+                type: 'bar',
+                data: {
+                    labels: ['Actual CO₂', 'If All Flights', 'Saved'],
+                    datasets: [{
+                        data: [totalCarbon, parseFloat((totalCarbon + carbonSaved).toFixed(2)), carbonSaved],
+                        backgroundColor: ['#2e7d32', '#ef5350', '#a5d6a7'],
+                        borderRadius: 8
+                    }]
+                },
+                options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+            });
+
+            // 4. Bar - Trips per mode
+            if (transportLabels.length > 0) {
+                new Chart(document.getElementById('tripsChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: transportLabels,
+                        datasets: [{ label: 'Trips', data: transportValues, backgroundColor: COLORS }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } }
+                });
+            }
+
+            // 5. Trend Chart - Carbon Saved
+            if (statsLabels.length > 0) {
+                new Chart(document.getElementById('carbonChart'), {
+                    type: 'line',
+                    data: {
+                        labels: statsLabels,
+                        datasets: [{
+                            label: 'Carbon Saved',
+                            data: statsValues,
+                            borderColor: '#1b5e20',
+                            backgroundColor: 'rgba(27, 94, 32, 0.1)',
+                            fill: true
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false }
+                });
+            }
+        })();
+    </script>
+    {% endif %}
+</body>
+</html>

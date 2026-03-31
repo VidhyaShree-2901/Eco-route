@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - Ghost Routes</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f7f0; min-height: 100vh; }
+        nav {
+            background: #1b5e20; padding: 16px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        .nav-logo { color: white; font-size: 24px; font-weight: 700; }
+        .nav-logo span { color: #a5d6a7; }
+        .nav-links { display: flex; gap: 24px; }
+        .nav-links a { color: #c8e6c9; text-decoration: none; font-size: 15px; }
+        .nav-links a:hover { color: white; }
+
+        .header {
+            background: linear-gradient(135deg, #0d3b1e, #1b5e20, #2e7d32);
+            color: white; padding: 40px; text-align: center;
+        }
+        .header h1 { font-size: 32px; margin-bottom: 8px; }
+        .header p { color: #c8e6c9; font-size: 16px; }
+        .badge {
+            display: inline-block; background: rgba(255,255,255,0.15);
+            color: white; padding: 4px 14px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .content { max-width: 900px; margin: 0 auto; padding: 40px 20px; }
+
+        .search-card {
+            background: white; border-radius: 20px; padding: 36px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 30px;
+        }
+        .search-card h2 { color: #1b5e20; font-size: 20px; margin-bottom: 8px; }
+        .search-card p { color: #777; font-size: 14px; margin-bottom: 20px; }
+        .form-row { display: flex; gap: 16px; flex-wrap: wrap; }
+        .form-group { flex: 1; min-width: 200px; }
+
+        input[type="text"] {
+            width: 100%; padding: 14px 16px;
+            border: 2px solid #e0e0e0; border-radius: 12px;
+            font-size: 15px; outline: none; transition: border 0.3s;
+            background: #fafafa;
+        }
+        input[type="text"]:focus { border-color: #2e7d32; background: white; }
+        label { font-size: 12px; font-weight: 700; color: #444;
+            display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        .btn {
+            width: 100%; padding: 14px; margin-top: 16px;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white; border: none; border-radius: 12px;
+            font-size: 16px; font-weight: 700; cursor: pointer; transition: all 0.3s;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(27,94,32,0.3); }
+
+        .error-msg {
+            background: #ffebee; color: #c62828; padding: 12px 16px;
+            border-radius: 10px; margin-bottom: 20px; font-size: 14px;
+        }
+
+        .section-title { font-size: 20px; font-weight: 700; color: #1b5e20; margin-bottom: 16px; }
+
+        .ghost-card {
+            background: white; border-radius: 16px; padding: 24px;
+            margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-left: 5px solid #1b5e20; position: relative; overflow: hidden;
+        }
+        .ghost-card::before {
+            content: '👻';
+            position: absolute; right: 20px; top: 20px;
+            font-size: 40px; opacity: 0.08;
+        }
+        .ghost-route-name { font-size: 20px; font-weight: 800; color: #1b5e20; margin-bottom: 8px; }
+        .ghost-why { font-size: 14px; color: #555; margin-bottom: 16px; line-height: 1.5; }
+        .ghost-stats { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 12px; }
+        .ghost-stat { text-align: center; min-width: 80px; }
+        .ghost-stat .v { font-size: 22px; font-weight: 800; color: #1b5e20; }
+        .ghost-stat .l { font-size: 11px; color: #999; }
+        .saving-badge {
+            display: inline-block; background: #e8f5e9; color: #2e7d32;
+            padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;
+        }
+
+        .arbitrage-card {
+            background: white; border-radius: 16px; padding: 24px;
+            margin-bottom: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+            border-left: 5px solid #1565c0;
+        }
+        .arb-title { font-size: 18px; font-weight: 800; color: #1565c0; margin-bottom: 8px; }
+        .arb-why { font-size: 14px; color: #555; margin-bottom: 16px; }
+        .arb-stats { display: flex; gap: 16px; flex-wrap: wrap; }
+        .arb-stat .v { font-size: 20px; font-weight: 800; color: #1565c0; }
+        .arb-stat .l { font-size: 11px; color: #999; }
+        .arb-badge {
+            display: inline-block; background: #e3f2fd; color: #1565c0;
+            padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;
+            margin-top: 12px;
+        }
+
+        footer {
+            background: #1b5e20; color: #c8e6c9;
+            text-align: center; padding: 24px; font-size: 14px; margin-top: 40px;
+        }
+        footer span { color: #a5d6a7; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="nav-logo">🌿 Eco<span>Route</span></div>
+        <div class="nav-links">
+            <a href="/">Home</a>
+            <a href="/dashboard">📊 Dashboard</a>
+            <a href="/multicity">🗺️ Multi-City</a>
+            <a href="/ghostroute">👻 Ghost Routes</a>
+            <a href="/travelplate">🍽️ TravelPlate</a>
+            <a href="/diary">Diary</a>
+            <a href="/leaderboard">Leaderboard</a>
+            <a href="/profile">Profile</a>
+            <a href="/logout" style="color:#ffcdd2;">Logout</a>
+        </div>
+    </nav>
+
+    <div class="header">
+        <h1>👻 Ghost Route Detector</h1>
+        <p>Discover hidden green routes nobody talks about</p>
+        <span class="badge">🧠 Smart Route Intelligence</span>
+    </div>
+
+    <div class="content">
+        <div class="search-card">
+            <h2>Find Hidden Green Routes</h2>
+            <p>Enter your source and destination — we will surface routes no search engine shows you</p>
+            {% if error %}
+            <div class="error-msg">⚠️ {{ error }}</div>
+            {% endif %}
+            <form method="POST" action="/ghostroute">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>From</label>
+                        <input type="text" name="source" placeholder="e.g. Chennai"
+                            value="{{ source or '' }}" required />
+                    </div>
+                    <div class="form-group">
+                        <label>To</label>
+                        <input type="text" name="destination" placeholder="e.g. Delhi"
+                            value="{{ destination or '' }}" required />
+                    </div>
+                </div>
+                <button type="submit" class="btn">👻 Find Ghost Routes</button>
+            </form>
+        </div>
+
+        {% if ghosts %}
+
+        <div class="section-title">👻 Hidden Green Routes — Routes Nobody Talks About</div>
+        {% for g in ghosts %}
+        <div class="ghost-card">
+            <div class="ghost-route-name">{{ g.icon }} {{ g.route }}</div>
+            <div class="ghost-why">💡 {{ g.why }}</div>
+            <div class="ghost-stats">
+                <div class="ghost-stat">
+                    <div class="v">{{ g.carbon }} kg</div>
+                    <div class="l">CO₂</div>
+                </div>
+                <div class="ghost-stat">
+                    <div class="v">₹{{ g.cost }}</div>
+                    <div class="l">Cost</div>
+                </div>
+                <div class="ghost-stat">
+                    <div class="v">{{ g.saving_pct }}%</div>
+                    <div class="l">Less Carbon</div>
+                </div>
+            </div>
+            <span class="saving-badge">🌱 {{ g.saving_pct }}% less carbon than flying</span>
+        </div>
+        {% endfor %}
+
+        {% if arbitrage %}
+        <div class="section-title">💹 Carbon Arbitrage Opportunities</div>
+        <p style="color:#777; font-size:14px; margin-bottom:16px;">
+            These multi-leg combinations are cheaper AND greener than direct flight — like financial arbitrage but for carbon.
+        </p>
+        {% for a in arbitrage %}
+        <div class="arbitrage-card">
+            <div class="arb-title">{{ a.icon }} {{ a.combo }} instead of {{ a.vs }}</div>
+            <div class="arb-why">Breaking this trip into multiple legs saves both money and carbon</div>
+            <div class="arb-stats">
+                <div class="arb-stat">
+                    <div class="v">{{ a.carbon }} kg</div>
+                    <div class="l">CO₂</div>
+                </div>
+                <div class="arb-stat">
+                    <div class="v">₹{{ a.cost }}</div>
+                    <div class="l">Cost</div>
+                </div>
+                <div class="arb-stat">
+                    <div class="v">{{ a.saving_carbon }} kg</div>
+                    <div class="l">CO₂ Saved</div>
+                </div>
+                <div class="arb-stat">
+                    <div class="v">₹{{ a.saving_cost }}</div>
+                    <div class="l">Money Saved</div>
+                </div>
+            </div>
+            <span class="arb-badge">💹 {{ a.saving_pct }}% less carbon vs {{ a.vs }}</span>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% endif %}
+    </div>
+
+    <footer>
+        <p>🌿 <span>EcoRoute</span> — Travel Smart. Save the Planet.</p>
+    </footer>
+</body>
+</html>

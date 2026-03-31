@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - TravelPlate</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f7f0; min-height: 100vh; }
+
+        nav {
+            background: #1b5e20; padding: 16px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); position: sticky; top: 0; z-index: 100;
+        }
+        .nav-logo { color: white; font-size: 24px; font-weight: 700; }
+        .nav-logo span { color: #a5d6a7; }
+        .nav-links { display: flex; gap: 20px; flex-wrap: wrap; align-items: center; }
+        .nav-links a { color: #c8e6c9; text-decoration: none; font-size: 14px; }
+        .nav-links a:hover { color: white; }
+
+        .header {
+            background: linear-gradient(135deg, #0d3b1e, #1b5e20, #2e7d32);
+            color: white; padding: 40px; text-align: center;
+        }
+        .header h1 { font-size: 32px; margin-bottom: 8px; }
+        .header p  { color: #c8e6c9; font-size: 16px; }
+        .badge {
+            display: inline-block; background: rgba(255,255,255,0.15);
+            color: white; padding: 5px 16px; border-radius: 20px;
+            font-size: 13px; font-weight: 600; margin-top: 10px;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .content { max-width: 960px; margin: 0 auto; padding: 40px 20px; }
+
+        /* ── Search card ── */
+        .search-card {
+            background: white; border-radius: 20px; padding: 36px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1); margin-bottom: 30px;
+        }
+        .search-card h2 { color: #1b5e20; font-size: 20px; margin-bottom: 6px; }
+        .search-card p  { color: #777; font-size: 14px; margin-bottom: 22px; }
+        .form-row { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+        .form-group { flex: 1; min-width: 160px; }
+        label { font-size: 12px; font-weight: 700; color: #444;
+            display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+        input[type="text"], select {
+            width: 100%; padding: 13px 16px;
+            border: 2px solid #e0e0e0; border-radius: 12px;
+            font-size: 14px; outline: none; transition: border 0.3s;
+            background: #fafafa; font-family: 'Segoe UI', sans-serif;
+        }
+        input[type="text"]:focus, select:focus { border-color: #2e7d32; background: white; }
+
+        .error-msg {
+            background: #ffebee; color: #c62828; padding: 12px 16px;
+            border-radius: 10px; margin-bottom: 16px; font-size: 14px; text-align: center;
+        }
+
+        /* ── Food menu grid ── */
+        .menu-section { margin-bottom: 20px; }
+        .menu-section h3 {
+            font-size: 15px; font-weight: 700; color: #1b5e20;
+            margin-bottom: 12px; display: flex; align-items: center; gap: 8px;
+        }
+        .city-tag {
+            background: #e8f5e9; color: #2e7d32; font-size: 11px;
+            font-weight: 700; padding: 3px 10px; border-radius: 12px;
+        }
+        .food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+        .food-card {
+            border: 2px solid #e0e0e0; border-radius: 14px; padding: 14px 16px;
+            cursor: pointer; transition: all 0.2s; background: white;
+            display: flex; align-items: flex-start; gap: 10px;
+        }
+        .food-card:hover { border-color: #2e7d32; background: #f1f8e9; transform: translateY(-1px); }
+        .food-card.selected { border-color: #2e7d32; background: #e8f5e9; }
+        .food-card input[type="checkbox"] { width: 16px; height: 16px; accent-color: #2e7d32; margin-top: 3px; flex-shrink: 0; }
+        .food-details { flex: 1; }
+        .food-name { font-size: 14px; font-weight: 700; color: #1b5e20; }
+        .food-type { font-size: 12px; color: #777; margin-top: 2px; }
+        .food-meta {
+            display: flex; gap: 10px; margin-top: 6px; flex-wrap: wrap;
+        }
+        .food-rating { font-size: 12px; color: #f57c00; font-weight: 600; }
+        .food-near   { font-size: 11px; color: #888; }
+        .food-carbon-pill {
+            font-size: 11px; font-weight: 700; padding: 2px 8px;
+            border-radius: 10px; margin-top: 4px; display: inline-block;
+        }
+        .low-c  { background: #e8f5e9; color: #2e7d32; }
+        .mid-c  { background: #fff8e1; color: #f57f17; }
+        .high-c { background: #ffebee; color: #c62828; }
+        .veg-badge   { background: #e8f5e9; color: #2e7d32; font-size: 10px; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+        .nonveg-badge{ background: #fff3e0; color: #e65100; font-size: 10px; padding: 1px 6px; border-radius: 6px; font-weight: 700; }
+
+        .btn {
+            width: 100%; padding: 14px;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white; border: none; border-radius: 12px;
+            font-size: 16px; font-weight: 700; cursor: pointer;
+            transition: all 0.3s; margin-top: 16px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(27,94,32,0.3); }
+
+        /* ── Results ── */
+        .result-card {
+            background: white; border-radius: 20px; padding: 32px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.08); margin-bottom: 24px;
+        }
+        .result-card h2 { color: #1b5e20; font-size: 20px; margin-bottom: 20px; }
+
+        .carbon-breakdown { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+        .cb-card {
+            flex: 1; min-width: 140px; border-radius: 14px; padding: 20px; text-align: center;
+        }
+        .cb-card.travel { background: #e3f2fd; border: 2px solid #90caf9; }
+        .cb-card.food   { background: #fff3e0; border: 2px solid #ffcc80; }
+        .cb-card.total  { background: linear-gradient(135deg,#1b5e20,#2e7d32); }
+        .cb-card .val   { font-size: 28px; font-weight: 800; }
+        .cb-card.travel .val { color: #1565c0; }
+        .cb-card.food   .val { color: #e65100; }
+        .cb-card.total  .val { color: #a5d6a7; }
+        .cb-card .lbl { font-size: 12px; margin-top: 4px; }
+        .cb-card.travel .lbl,
+        .cb-card.food   .lbl { color: #777; }
+        .cb-card.total  .lbl { color: #c8e6c9; }
+
+        .section-title { font-size: 17px; font-weight: 700; color: #1b5e20; margin-bottom: 12px; margin-top: 20px; }
+
+        .selected-meal-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; background: #f9f9f9; border-radius: 10px;
+            margin-bottom: 8px; border-left: 4px solid #2e7d32;
+        }
+        .smr-left  { display: flex; align-items: center; gap: 10px; }
+        .smr-name  { font-weight: 700; color: #1b5e20; font-size: 14px; }
+        .smr-type  { font-size: 12px; color: #777; }
+        .smr-right { font-size: 13px; font-weight: 700; color: #c62828; }
+
+        .green-meal-row {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 12px 16px; background: #f1f8e9; border-radius: 10px;
+            margin-bottom: 8px; border-left: 4px solid #81c784;
+        }
+        .gmr-left  { display: flex; align-items: center; gap: 10px; }
+        .gmr-name  { font-weight: 700; color: #1b5e20; font-size: 14px; }
+        .gmr-meta  { font-size: 12px; color: #555; }
+        .gmr-right { font-size: 13px; font-weight: 700; color: #2e7d32; }
+
+        .saving-box {
+            background: #e8f5e9; border-radius: 14px; padding: 20px;
+            text-align: center; margin-top: 16px;
+        }
+        .saving-box .val { font-size: 32px; font-weight: 800; color: #1b5e20; }
+        .saving-box .lbl { font-size: 14px; color: #555; margin-top: 4px; }
+
+        .info-tip {
+            background: #e3f2fd; border-radius: 12px; padding: 14px 18px;
+            font-size: 13px; color: #1565c0; margin-bottom: 20px;
+            border-left: 4px solid #42a5f5;
+        }
+
+        footer {
+            background: #1b5e20; color: #c8e6c9;
+            text-align: center; padding: 24px; font-size: 14px; margin-top: 40px;
+        }
+        footer span { color: #a5d6a7; font-weight: 600; }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="nav-logo">🌿 Eco<span>Route</span></div>
+    <div class="nav-links">
+        <a href="/">Home</a>
+        <a href="/dashboard">📊 Dashboard</a>
+        <a href="/multicity">🗺️ Multi-City</a>
+        <a href="/ghostroute">👻 Ghost Routes</a>
+        <a href="/travelplate">🍽️ TravelPlate</a>
+        <a href="/diary">Diary</a>
+        <a href="/leaderboard">Leaderboard</a>
+        <a href="/profile">Profile</a>
+        <a href="/logout" style="color:#ffcdd2;">Logout</a>
+    </div>
+</nav>
+
+<div class="header">
+    <h1>🍽️ TravelPlate</h1>
+    <p>Discover real, highly-rated local food at your source & destination cities</p>
+    <span class="badge">🌍 Real Food · Real Ratings · Real Carbon Score</span>
+</div>
+
+<div class="content">
+
+    <div class="search-card">
+        <h2>Plan Your Trip Food Carbon</h2>
+        <p>Enter your route and transport — we show you real popular restaurants at both cities with their carbon footprint</p>
+
+        {% if error %}
+        <div class="error-msg">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/travelplate">
+            <div class="form-row">
+                <div class="form-group">
+                    <label>From City</label>
+                    <input type="text" name="source" placeholder="e.g. Chennai"
+                        value="{{ source or '' }}" required />
+                </div>
+                <div class="form-group">
+                    <label>To City</label>
+                    <input type="text" name="destination" placeholder="e.g. Delhi"
+                        value="{{ destination or '' }}" required />
+                </div>
+                <div class="form-group">
+                    <label>Transport Mode</label>
+                    <select name="transport">
+                        <option value="Train"  {% if transport=='Train'  %}selected{% endif %}>🚆 Train</option>
+                        <option value="Flight" {% if transport=='Flight' %}selected{% endif %}>✈️ Flight</option>
+                        <option value="Bus"    {% if transport=='Bus'    %}selected{% endif %}>🚌 Bus</option>
+                        <option value="Car"    {% if transport=='Car'    %}selected{% endif %}>🚗 Car</option>
+                    </select>
+                </div>
+            </div>
+
+            {% if travel_carbon is defined %}
+            <style>
+                .form-row input, .form-row select { pointer-events: none; opacity: 0.7; }
+            </style>
+
+            {% else %}
+            {% if src_foods %}
+            <div class="menu-section">
+                <h3>
+                    🛫 Before Trip: Food near {{ source or 'Source City' }}
+                    &nbsp;<small style="font-weight:400;color:#777;font-size:12px;">Detecting nearby options</small>
+                </h3>
+                <div class="food-grid">
+                    {% for food in src_foods %}
+                    <label class="food-card {% if selected_meals and food.name in selected_meals|map(attribute='name')|list %}selected{% endif %}">
+                        <input type="checkbox" name="meals" value="{{ food.name }}"
+                            {% if selected_meals and food.name in selected_meals|map(attribute='name')|list %}checked{% endif %} />
+                        <div class="food-details">
+                            <div class="food-name">{{ food.name }}</div>
+                            <div class="food-type">{{ food.type }}</div>
+                            <div class="food-meta">
+                                <span class="food-rating">⭐ {{ food.rating }}</span>
+                                <span class="food-near">📍 {{ food.distance or 'Nearby' }} ({{ food.near }})</span>
+                                <span class="{% if food.veg %}veg-badge{% else %}nonveg-badge{% endif %}">
+                                    {% if food.veg %}🌱 Veg{% else %}🍖 Non-Veg{% endif %}
+                                </span>
+                            </div>
+                            <span class="food-carbon-pill {% if food.carbon < 0.7 %}low-c{% elif food.carbon < 1.5 %}mid-c{% else %}high-c{% endif %}">
+                                {{ food.carbon }} kg CO₂
+                            </span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if dest_foods %}
+            <div class="menu-section">
+                <h3>
+                    🚆 During Trip / Arrival: Popular food near you ({{ destination }})
+                    &nbsp;<small style="font-weight:400;color:#777;font-size:12px;">Eco-friendly meals available</small>
+                </h3>
+                <div class="food-grid">
+                    {% for food in dest_foods %}
+                    <label class="food-card {% if selected_meals and food.name in selected_meals|map(attribute='name')|list %}selected{% endif %}">
+                        <input type="checkbox" name="meals" value="{{ food.name }}"
+                            {% if selected_meals and food.name in selected_meals|map(attribute='name')|list %}checked{% endif %} />
+                        <div class="food-details">
+                            <div class="food-name">{{ food.name }}</div>
+                            <div class="food-type">{{ food.type }}</div>
+                            <div class="food-meta">
+                                <span class="food-rating">⭐ {{ food.rating }}</span>
+                                <span class="food-near">📍 {{ food.distance or 'Nearby' }} ({{ food.near }})</span>
+                                <span class="{% if food.veg %}veg-badge{% else %}nonveg-badge{% endif %}">
+                                    {% if food.veg %}🌱 Veg{% else %}🍖 Non-Veg{% endif %}
+                                </span>
+                            </div>
+                            <span class="food-carbon-pill {% if food.carbon < 0.7 %}low-c{% elif food.carbon < 1.5 %}mid-c{% else %}high-c{% endif %}">
+                                {{ food.carbon }} kg CO₂
+                            </span>
+                        </div>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if src_foods or dest_foods %}
+            <div class="info-tip">
+                💡 <strong>How to use:</strong> Tick the restaurants you plan to visit. We calculate your TRUE trip carbon = travel + food combined.
+            </div>
+            <input type="hidden" name="action" value="calculate">
+            <button type="submit" class="btn">🍽️ Calculate My True Trip Carbon Score</button>
+            
+            {% else %}
+            <input type="hidden" name="action" value="find_food">
+            <button type="submit" class="btn">🔍 Find Nearby Food</button>
+            {% endif %}
+            
+            {% endif %}
+        </form>
+    </div>
+
+    {% if travel_carbon is defined %}
+    <div class="result-card">
+        <h2>🌍 True Carbon Score: {{ source }} → {{ destination }}</h2>
+
+        <div class="carbon-breakdown">
+            <div class="cb-card travel">
+                <div class="val">{{ travel_carbon }} kg</div>
+                <div class="lbl">🚆 Travel Carbon ({{ transport }}, {{ distance }} km)</div>
+            </div>
+            <div class="cb-card food">
+                <div class="val">{{ food_carbon }} kg</div>
+                <div class="lbl">🍽️ Food Carbon</div>
+            </div>
+            <div class="cb-card total">
+                <div class="val">{{ total_carbon }} kg</div>
+                <div class="lbl">🌍 TRUE Total CO₂</div>
+            </div>
+        </div>
+
+        {% if selected_meals %}
+        <div class="section-title">🍱 Your Selected Meals — Carbon Impact</div>
+        {% for meal in selected_meals %}
+        <div class="selected-meal-row">
+            <div class="smr-left">
+                <span style="font-size:20px;">{% if meal.veg %}🌱{% else %}🍖{% endif %}</span>
+                <div>
+                    <div class="smr-name">{{ meal.name }}</div>
+                    <div class="smr-type">{{ meal.type }} · ⭐ {{ meal.rating }} · 📍 {{ meal.near }}</div>
+                </div>
+            </div>
+            <div class="smr-right">{{ meal.carbon }} kg CO₂</div>
+        </div>
+        {% endfor %}
+        {% endif %}
+
+        {% if green_meals %}
+        <div class="section-title">🌿 Greener Alternatives — Switch to These & Save</div>
+        <p style="color:#777; font-size:13px; margin-bottom:12px;">
+            These are the top-rated, lowest-carbon options at your cities — all vegetarian and locally popular
+        </p>
+        {% for meal in green_meals %}
+        <div class="green-meal-row">
+            <div class="gmr-left">
+                <span style="font-size:20px;">🌱</span>
+                <div>
+                    <div class="gmr-name">{{ meal.name }}</div>
+                    <div class="gmr-meta">{{ meal.type }} · ⭐ {{ meal.rating }} · 📍 {{ meal.near }} · {{ meal.category }}</div>
+                </div>
+            </div>
+            <div class="gmr-right">Only {{ meal.carbon }} kg CO₂</div>
+        </div>
+        {% endfor %}
+
+        {% if savings > 0 %}
+        <div class="saving-box">
+            <div class="val">{{ savings }} kg CO₂ saved</div>
+            <div class="lbl">by switching to greener meal choices on this trip 🌍</div>
+        </div>
+        {% endif %}
+        {% endif %}
+    </div>
+    {% endif %}
+
+</div>
+
+<footer>
+    <p>🌿 <span>EcoRoute</span> — Travel Smart. Save the Planet.</p>
+</footer>
+
+<script>
+    // Toggle visual selected state on food cards
+    document.querySelectorAll('.food-card input[type="checkbox"]').forEach(function(cb) {
+        cb.addEventListener('change', function() {
+            this.closest('.food-card').classList.toggle('selected', this.checked);
+        });
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoRoute - Sign Up</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            background: #0a1628;
+            overflow: hidden;
+        }
+
+        .left-panel {
+            flex: 1;
+            background: linear-gradient(135deg, #0d3b1e, #1b5e20, #2e7d32);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 60px 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .left-panel::before {
+            content: '';
+            position: absolute;
+            width: 400px;
+            height: 400px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+            top: -100px;
+            left: -100px;
+        }
+
+        .left-panel::after {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+            bottom: -80px;
+            right: -80px;
+        }
+
+        .left-content { position: relative; z-index: 1; text-align: center; }
+
+        .big-logo { font-size: 80px; margin-bottom: 20px; }
+        .left-content h1 { font-size: 42px; font-weight: 800; color: white; margin-bottom: 12px; }
+        .left-content h1 span { color: #a5d6a7; }
+        .left-content p { font-size: 16px; color: #c8e6c9; line-height: 1.6; max-width: 340px; }
+
+        .features-list { margin-top: 40px; text-align: left; }
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+            color: #c8e6c9;
+            font-size: 15px;
+        }
+        .feature-item .fi { font-size: 22px; }
+
+        .right-panel {
+            width: 480px;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 48px;
+            overflow-y: auto;
+        }
+
+        .right-panel h2 { font-size: 26px; font-weight: 800; color: #1b5e20; margin-bottom: 6px; }
+        .right-panel p.sub { font-size: 14px; color: #777; margin-bottom: 28px; }
+
+        .form-group { margin-bottom: 16px; width: 100%; }
+        label { font-size: 12px; font-weight: 700; color: #444; display: block; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 13px 16px;
+            border: 2px solid #e8e8e8;
+            border-radius: 12px;
+            font-size: 14px;
+            outline: none;
+            transition: all 0.3s;
+            background: #fafafa;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        input:focus, textarea:focus { border-color: #2e7d32; background: white; box-shadow: 0 0 0 4px rgba(46,125,50,0.08); }
+
+        .form-row { display: flex; gap: 12px; }
+        .form-row .form-group { flex: 1; }
+
+        .error-msg {
+            background: #ffebee;
+            color: #c62828;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-size: 13px;
+            margin-bottom: 16px;
+            text-align: center;
+            width: 100%;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #2e7d32, #1b5e20);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 8px;
+        }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(27,94,32,0.3); }
+
+        .login-link { text-align: center; font-size: 14px; color: #666; margin-top: 20px; }
+        .login-link a { color: #2e7d32; font-weight: 700; text-decoration: none; }
+        .login-link a:hover { text-decoration: underline; }
+
+        .password-hint { font-size: 11px; color: #aaa; margin-top: 4px; }
+
+        @media (max-width: 768px) {
+            .left-panel { display: none; }
+            .right-panel { width: 100%; padding: 40px 24px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="left-panel">
+        <div class="left-content">
+            <div class="big-logo">🌿</div>
+            <h1>Eco<span>Route</span></h1>
+            <p>Join thousands of travelers making eco-friendly choices every day</p>
+            <div class="features-list">
+                <div class="feature-item"><span class="fi">🌍</span> Real carbon footprint calculator</div>
+                <div class="feature-item"><span class="fi">📓</span> Personal carbon diary</div>
+                <div class="feature-item"><span class="fi">🏆</span> Community leaderboard</div>
+                <div class="feature-item"><span class="fi">⚡</span> EV and hybrid transport options</div>
+                <div class="feature-item"><span class="fi">🎯</span> Mood-based travel filter</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <h2>Create Account 🌱</h2>
+        <p class="sub">Start your eco-friendly travel journey</p>
+
+        {% if error %}
+        <div class="error-msg">⚠️ {{ error }}</div>
+        {% endif %}
+
+        <form method="POST" action="/signup" style="width:100%">
+            <div class="form-group">
+                <label>Full Name</label>
+                <input type="text" name="name" placeholder="Enter your full name" required />
+            </div>
+            <div class="form-group">
+                <label>Email Address</label>
+                <input type="email" name="email" placeholder="Enter your email" required />
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="tel" name="phone" placeholder="+91 XXXXX XXXXX" />
+                </div>
+                <div class="form-group">
+                    <label>Your City</label>
+                    <input type="text" name="city" placeholder="e.g. Chennai" />
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" name="password" placeholder="Create a strong password" required minlength="6" />
+                <div class="password-hint">Minimum 6 characters</div>
+            </div>
+            <button type="submit" class="btn">🌿 Create My Account</button>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="/login">Login here</a>
+        </div>
+    </div>
+
+</body>
+</html>
